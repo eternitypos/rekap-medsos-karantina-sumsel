@@ -282,7 +282,7 @@ function parseAnalisis(table){
  return parseAnalisisValues((table.rows||[]).map(r=>{const out=[];for(let i=0;i<12;i++)out.push(sel(r,i));return out}));
 }
 function parseAnalisisValues(values){
- const out={judul:'',dibuat:'',bulanan:[],pola:[],rekomendasi:[],rencana:[],rencanaJudul:'',catatanData:[]};
+ const out={judul:'',dibuat:'',bulanan:[],pola:[],rekomendasi:[],kalender:[],rencana:[],rencanaJudul:'',catatanData:[]};
  let section='';
  for(const r of values){
   const first=r[0]||'';if(!first)continue;
@@ -291,9 +291,11 @@ function parseAnalisisValues(values){
   if(/^Analisis bulanan$/i.test(first)){section='bulanan';continue}
   if(/^Bacaan pola$/i.test(first)){section='pola';continue}
   if(/^Rekomendasi/i.test(first)){section='rekomendasi';continue}
+  if(/^Kalender momen/i.test(first)){section='kalender';continue}
   if(/^Rencana /i.test(first)){section='rencana';out.rencanaJudul=first;continue}
   if(/^Catatan data$/i.test(first)){section='catatanData';continue}
   if(section==='bulanan'){if(/^Bulan$/i.test(first))continue;out.bulanan.push({bulan:first,konten:r[1]||'',fb:r[2]||'',ig:r[3]||'',tt:r[4]||'',yt:r[5]||'',web:r[6]||'',like:r[7]||'',komentar:r[8]||'',share:r[9]||'',teratas:r[10]||''})}
+  else if(section==='kalender'){if(/^Momen$/i.test(first))continue;out.kalender.push({momen:first,tanggal:r[1]||'',tema:r[2]||'',persiapan:r[3]||''})}
   else if(section==='rencana'){if(/^Minggu$/i.test(first))continue;out.rencana.push({minggu:first,tema:r[1]||'',target:r[2]||'',platform:r[3]||'',angle:r[4]||''})}
   else if(section)out[section].push(first);
  }
@@ -378,10 +380,11 @@ function renderAnalisis(){
  if(a.catatanData.length)h+='<div class="card"><h2>Catatan data</h2>'+daftar(a.catatanData)+'</div>';
  document.getElementById('analisisIsi').innerHTML=h+'</div>';
  let r='<div class="stack"><div class="card"><h2>Rekomendasi 2027</h2>'+daftar(a.rekomendasi)+'</div>';
+ if(a.kalender&&a.kalender.length){r+='<div class="card"><h2>Kalender momen 2027</h2><div class="mdet">Momen besar disiapkan 2-4 minggu sebelum hari-H. Tanggal Ramadan, Idul Fitri, dan Idul Adha bersifat perkiraan sampai penetapan resmi pemerintah/sidang isbat.</div></div>';r+=a.kalender.map(x=>'<div class="card"><h2>'+esc(x.momen)+'</h2><div class="mdet"><b>'+esc(x.tanggal)+'</b>'+(x.tema?'<br>Tema: '+esc(x.tema):'')+(x.persiapan?'<br>Persiapan: '+esc(x.persiapan):'')+'</div></div>').join('')}
  r+='<div class="card"><h2>'+esc(a.rencanaJudul||'Rencana Januari 2027')+'</h2><div class="mdet">Rencana minggu per minggu untuk bulan berikutnya.</div></div>';
  r+=a.rencana.map(x=>'<div class="card"><h2>Minggu '+esc(x.minggu)+(x.tema?' — '+esc(x.tema):'')+'</h2><div class="mdet">Target: <b>'+esc(x.target)+' konten</b>'+(x.platform?'<br>Platform: '+esc(x.platform):'')+(x.angle?'<br>Contoh angle: '+esc(x.angle):'')+'</div></div>').join('');
  document.getElementById('rekomendasiIsi').innerHTML=r+'</div>';
- document.getElementById('agendaIsi').innerHTML='<div class="stack"><div class="card"><h2>Agenda Tim Pusat</h2><div class="mdet">Belum ada agenda tahunan yang terisi. Setiap agenda yang turun dipetakan ke tema konten UPT, dijadwalkan sebelum hari-H, dan dievaluasi setelah tayang.</div><p class="meta">Agenda tampil baca-saja di versi eksternal; menambah/mengubah agenda dilakukan dari aplikasi ruang Muse.</p></div></div>';
+ let ag='<div class="stack">';if(a.kalender&&a.kalender.length){ag+='<div class="card"><h2>Kalender momen 2027</h2><div class="mdet">Kerangka momen besar tahun 2027 untuk dipetakan ke konten UPT, sambil menunggu agenda tahunan tim pusat.</div></div>';ag+=a.kalender.map(x=>'<div class="card"><h2>'+esc(x.momen)+'</h2><div class="mdet"><b>'+esc(x.tanggal)+'</b>'+(x.tema?'<br>Tema: '+esc(x.tema):'')+'</div></div>').join('')}document.getElementById('agendaIsi').innerHTML=ag+'<div class="stack"><div class="card"><h2>Agenda Tim Pusat</h2><div class="mdet">Belum ada agenda tahunan yang terisi. Setiap agenda yang turun dipetakan ke tema konten UPT, dijadwalkan sebelum hari-H, dan dievaluasi setelah tayang.</div><p class="meta">Agenda tampil baca-saja di versi eksternal; menambah/mengubah agenda dilakukan dari aplikasi ruang Muse.</p></div></div>';
 }
 const NAVIKON={
  rekap:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v16"/></svg>',
