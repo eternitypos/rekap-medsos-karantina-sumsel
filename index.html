@@ -195,6 +195,7 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 const PW_HASH='177c9b4c5faeebabffc05349098985968519338e90e06a46341316f5926e5a26';
 const SHEET_ID='1NJP9UVI5ySVTL1pRMNhr9EJjyQ1MYnbTu19sWsTaM5U';
 const ANALISIS_GID='723245005';
+const LIST_GID='0';
 let ROWS=[],ANALISIS=null,PAGE=1,PF='',JN='',URUT='baru',HALAMAN='rekap';const PER=12;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -254,6 +255,14 @@ async function ambilAnalisis(){
   return parseAnalisis(await ambilSheet('Analisis',0));
  }
 }
+// Tab List Postingan juga dibaca lewat export CSV, bukan gviz: gviz menebak
+// kolom Tanggal Berita bertipe date sehingga baris yang tanggalnya tersimpan
+// sebagai teks terbuang (22 Des 2026: hanya 290 dari 428 baris 2026 kembali).
+async function ambilListPostingan(){
+ const resp=await fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid='+LIST_GID);
+ if(!resp.ok)throw new Error('csv list '+resp.status);
+ return parseCSV(await resp.text());
+}
 const angka=s=>{const n=parseInt(String(s).replace(/[^0-9-]/g,''),10);return isNaN(n)?null:n};
 const BULAN={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
 function parseTanggal(s){
@@ -264,16 +273,17 @@ function parseTanggal(s){
  m=String(s).match(/(20\d\d)-(\d{2})-(\d{2})/);
  return m?m[0]:'';
 }
-function petakanBaris(table){
- const semua=(table.rows||[]).map(r=>{
-  const webRaw=sel(r,6),isInfo=/infographic/i.test(webRaw);
-  return {tanggal:parseTanggal(sel(r,1)),judul:sel(r,2),
-  fb:sel(r,3)||sel(r,8),ig:sel(r,4)||sel(r,9),web:isInfo?'':webRaw,info:isInfo?webRaw:'',tt:sel(r,7),yt:sel(r,10),
-  fbLike:angka(sel(r,15)),fbKomentar:angka(sel(r,16)),fbShare:angka(sel(r,17)),
-  igLike:angka(sel(r,18)),igKomentar:angka(sel(r,19)),igShare:angka(sel(r,20)),
-  ttLike:angka(sel(r,21)),ttKomentar:angka(sel(r,22)),ttShare:angka(sel(r,23)),
-  ytViews:angka(sel(r,24)),ytLike:angka(sel(r,25)),ytKomentar:angka(sel(r,26)),ytShare:angka(sel(r,27)),
-  jenisKonten:sel(r,28),fbViews:angka(sel(r,29)),igViews:angka(sel(r,30)),ttViews:angka(sel(r,31))};
+function petakanBaris(values){
+ const cell=(r,i)=>String(r[i]==null?'':r[i]).trim();
+ const semua=(values||[]).slice(1).map(r=>{
+  const webRaw=cell(r,6),isInfo=/infographic/i.test(webRaw);
+  return {tanggal:parseTanggal(cell(r,1)),judul:cell(r,2),
+  fb:cell(r,3)||cell(r,8),ig:cell(r,4)||cell(r,9),web:isInfo?'':webRaw,info:isInfo?webRaw:'',tt:cell(r,7),yt:cell(r,10),
+  fbLike:angka(cell(r,15)),fbKomentar:angka(cell(r,16)),fbShare:angka(cell(r,17)),
+  igLike:angka(cell(r,18)),igKomentar:angka(cell(r,19)),igShare:angka(cell(r,20)),
+  ttLike:angka(cell(r,21)),ttKomentar:angka(cell(r,22)),ttShare:angka(cell(r,23)),
+  ytViews:angka(cell(r,24)),ytLike:angka(cell(r,25)),ytKomentar:angka(cell(r,26)),ytShare:angka(cell(r,27)),
+  jenisKonten:cell(r,28),fbViews:angka(cell(r,29)),igViews:angka(cell(r,30)),ttViews:angka(cell(r,31))};
  }).filter(r=>r.tanggal&&r.judul);
  const tahunTerbaru=Math.max(...semua.map(r=>Number(r.tanggal.slice(0,4))));
  return {tahun:tahunTerbaru,rows:semua.filter(r=>r.tanggal.startsWith(String(tahunTerbaru))).sort((a,b)=>b.tanggal.localeCompare(a.tanggal))};
@@ -413,8 +423,8 @@ async function unlock(){
  if(await sha256(pw)!==PW_HASH){err.textContent='Password salah, coba lagi.';return}
  btn.disabled=true;btn.textContent='Memuat data spreadsheet...';
  try{
-  const [tList,analisis]=await Promise.all([ambilSheet('List Postingan',1),ambilAnalisis()]);
-  const hasil=petakanBaris(tList);ROWS=hasil.rows;ANALISIS=analisis;
+  const [vList,analisis]=await Promise.all([ambilListPostingan(),ambilAnalisis()]);
+  const hasil=petakanBaris(vList);ROWS=hasil.rows;ANALISIS=analisis;
   const terbaru=ROWS.length?tgl(ROWS[0].tanggal):'-';
   document.getElementById('sub').textContent='Periode '+hasil.tahun+' · '+ROWS.length+' konten · konten terakhir '+terbaru+' · data dibaca langsung dari spreadsheet setiap halaman dibuka, jadi selalu terbaru.';
   document.querySelectorAll('.sheetLink').forEach(a=>a.href='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit');
