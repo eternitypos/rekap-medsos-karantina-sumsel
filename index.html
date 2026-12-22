@@ -119,8 +119,9 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
  .topbrand .e{color:var(--teal);font-weight:700;font-size:11px;letter-spacing:.02em}
  .topnav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
  .topnav::-webkit-scrollbar{display:none}
- .topnav .navbtn{width:auto;flex:none;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:14px}
- .topnav .navbtn.active{border-color:transparent}
+ .topnav .navbtn{width:auto;flex:none;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:14px}
+ .topnav .navbtn.active,.topnav .navbtn.active:hover{background:var(--grad);color:#fff;border-color:transparent;font-weight:800;box-shadow:0 6px 16px rgba(13,148,136,.28)}
+ .sidenav .navbtn.active,.sidenav .navbtn.active:hover{background:var(--grad);color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(13,148,136,.28)}
  .wrap{padding-top:16px}
  .headrow{display:none}
 }
@@ -193,6 +194,7 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 <script>
 const PW_HASH='177c9b4c5faeebabffc05349098985968519338e90e06a46341316f5926e5a26';
 const SHEET_ID='1NJP9UVI5ySVTL1pRMNhr9EJjyQ1MYnbTu19sWsTaM5U';
+const ANALISIS_GID='723245005';
 let ROWS=[],ANALISIS=null,PAGE=1,PF='',JN='',URUT='baru',HALAMAN='rekap';const PER=12;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -223,6 +225,35 @@ function ambilSheet(nama,headers){
  });
 }
 const sel=(row,i)=>{const c=row.c&&row.c[i];if(!c)return '';return String(c.f!=null?c.f:(c.v!=null?c.v:'')).trim()};
+// Tab Analisis dibaca lewat export CSV, bukan gviz: gviz menebak tipe kolom
+// dari tabel bulanan (kolom B/D/E angka), sehingga teks tema/platform/angle
+// rencana Januari terbuang dan tampil "1 — Target 6 konten". CSV utuh.
+function parseCSV(teks){
+ const rows=[];let row=[],sel='',kutip=false;
+ for(let i=0;i<teks.length;i++){
+  const c=teks[i];
+  if(kutip){
+   if(c==='"'){if(teks[i+1]==='"'){sel+='"';i++}else kutip=false}
+   else sel+=c;
+  }else if(c==='"')kutip=true;
+  else if(c===','){row.push(sel.trim());sel=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&teks[i+1]==='\n')i++;row.push(sel.trim());sel='';rows.push(row);row=[]}
+  else sel+=c;
+ }
+ if(sel||row.length){row.push(sel.trim());rows.push(row)}
+ return rows;
+}
+async function ambilAnalisis(){
+ try{
+  const resp=await fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/export?format=csv&gid='+ANALISIS_GID);
+  if(!resp.ok)throw new Error('csv '+resp.status);
+  const hasil=parseAnalisisValues(parseCSV(await resp.text()));
+  if(hasil&&hasil.rencana.length&&hasil.rencana[0].tema)return hasil;
+  throw new Error('csv analisis tidak lengkap');
+ }catch(e){
+  return parseAnalisis(await ambilSheet('Analisis',0));
+ }
+}
 const angka=s=>{const n=parseInt(String(s).replace(/[^0-9-]/g,''),10);return isNaN(n)?null:n};
 const BULAN={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
 function parseTanggal(s){
@@ -248,7 +279,9 @@ function petakanBaris(table){
  return {tahun:tahunTerbaru,rows:semua.filter(r=>r.tanggal.startsWith(String(tahunTerbaru))).sort((a,b)=>b.tanggal.localeCompare(a.tanggal))};
 }
 function parseAnalisis(table){
- const values=(table.rows||[]).map(r=>{const out=[];for(let i=0;i<12;i++)out.push(sel(r,i));return out});
+ return parseAnalisisValues((table.rows||[]).map(r=>{const out=[];for(let i=0;i<12;i++)out.push(sel(r,i));return out}));
+}
+function parseAnalisisValues(values){
  const out={judul:'',dibuat:'',bulanan:[],pola:[],rekomendasi:[],rencana:[],rencanaJudul:'',catatanData:[]};
  let section='';
  for(const r of values){
@@ -346,7 +379,7 @@ function renderAnalisis(){
  document.getElementById('analisisIsi').innerHTML=h+'</div>';
  let r='<div class="stack"><div class="card"><h2>Rekomendasi 2027</h2>'+daftar(a.rekomendasi)+'</div>';
  r+='<div class="card"><h2>'+esc(a.rencanaJudul||'Rencana Januari 2027')+'</h2><div class="mdet">Rencana minggu per minggu untuk bulan berikutnya.</div></div>';
- r+=a.rencana.map(x=>'<div class="card"><h2>'+esc(x.minggu)+' — '+esc(x.tema)+'</h2><div class="mdet">Target '+esc(x.target)+' konten · '+esc(x.platform)+(x.angle?'<br>'+esc(x.angle):'')+'</div></div>').join('');
+ r+=a.rencana.map(x=>'<div class="card"><h2>Minggu '+esc(x.minggu)+(x.tema?' — '+esc(x.tema):'')+'</h2><div class="mdet">Target: <b>'+esc(x.target)+' konten</b>'+(x.platform?'<br>Platform: '+esc(x.platform):'')+(x.angle?'<br>Contoh angle: '+esc(x.angle):'')+'</div></div>').join('');
  document.getElementById('rekomendasiIsi').innerHTML=r+'</div>';
  document.getElementById('agendaIsi').innerHTML='<div class="stack"><div class="card"><h2>Agenda Tim Pusat</h2><div class="mdet">Belum ada agenda tahunan yang terisi. Setiap agenda yang turun dipetakan ke tema konten UPT, dijadwalkan sebelum hari-H, dan dievaluasi setelah tayang.</div><p class="meta">Agenda tampil baca-saja di versi eksternal; menambah/mengubah agenda dilakukan dari aplikasi ruang Muse.</p></div></div>';
 }
@@ -377,8 +410,8 @@ async function unlock(){
  if(await sha256(pw)!==PW_HASH){err.textContent='Password salah, coba lagi.';return}
  btn.disabled=true;btn.textContent='Memuat data spreadsheet...';
  try{
-  const [tList,tAnalisis]=await Promise.all([ambilSheet('List Postingan',1),ambilSheet('Analisis',0)]);
-  const hasil=petakanBaris(tList);ROWS=hasil.rows;ANALISIS=parseAnalisis(tAnalisis);
+  const [tList,analisis]=await Promise.all([ambilSheet('List Postingan',1),ambilAnalisis()]);
+  const hasil=petakanBaris(tList);ROWS=hasil.rows;ANALISIS=analisis;
   const terbaru=ROWS.length?tgl(ROWS[0].tanggal):'-';
   document.getElementById('sub').textContent='Periode '+hasil.tahun+' · '+ROWS.length+' konten · konten terakhir '+terbaru+' · data dibaca langsung dari spreadsheet setiap halaman dibuka, jadi selalu terbaru.';
   document.querySelectorAll('.sheetLink').forEach(a=>a.href='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit');
