@@ -91,6 +91,48 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 .lock button{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(13,148,136,.28)}
 .err{color:#dc2626;min-height:20px;font-size:14px;font-weight:600}
 [hidden]{display:none!important}
+.layout{display:flex;align-items:flex-start}
+.maincol{flex:1;min-width:0;width:100%}
+.sidebar{display:none}
+.topbar{display:none}
+.navbtn{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:11px 16px;border-radius:16px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;text-align:left;transition:all .15s}
+.navbtn svg{flex:none}
+.navbtn:hover{background:var(--soft);color:var(--teal)}
+.navbtn.active{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(13,148,136,.28)}
+.sidebrand{padding:2px 6px 18px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sidebrand h1{font-size:23px}
+.sidenav{display:flex;flex-direction:column;gap:6px}
+.sidefoot{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:12px}
+.sidefoot .btn{justify-content:center}
+.sidefoot p{color:var(--muted);font-size:12px;line-height:1.6;margin:0;padding:0 6px}
+@media(min-width:1024px){
+ .sidebar{display:flex;flex-direction:column;width:272px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;padding:26px 18px 22px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border-right:1px solid var(--border)}
+ .wrap{max-width:1060px;padding-top:28px}
+ .headrow .btn{display:none}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:1400px){.stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1023px){
+ .topbar{display:block;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:12px 16px 10px}
+ .topbrand{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .topbrand .t{font-weight:800;font-size:17px}
+ .topbrand .e{color:var(--teal);font-weight:700;font-size:11px;letter-spacing:.02em}
+ .topnav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+ .topnav::-webkit-scrollbar{display:none}
+ .topnav .navbtn{width:auto;flex:none;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:14px}
+ .topnav .navbtn.active{border-color:transparent}
+ .wrap{padding-top:16px}
+ .headrow{display:none}
+}
+@media(prefers-color-scheme:dark) and (min-width:1024px){.sidebar{background:rgba(6,32,29,.82)}}
+@media(prefers-color-scheme:dark) and (max-width:1023px){.topbar{background:rgba(6,32,29,.88)}}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0 4px}
+.pgbtn{min-width:44px;min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
+.pgbtn.active{background:var(--grad);color:#fff;border-color:transparent;font-weight:800;box-shadow:0 6px 16px rgba(13,148,136,.28)}
+.pgbtn:disabled{opacity:.45;cursor:default}
+.pagehead{margin:4px 0 14px}
+.pagehead h2{font-size:22px;margin:0 0 4px}
+.pagehead p{color:var(--muted);font-size:14px;margin:0;line-height:1.55}
 </style></head><body>
 <div id="lock" class="lock">
 <div class="eyebrow">Karantina Sumatera Selatan</div>
@@ -100,20 +142,27 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 <div class="err" id="err"></div>
 <button id="open">Buka Rekap</button>
 </div>
-<div id="app" hidden><main class="wrap">
+<div id="app" hidden><div class="layout">
+<aside class="sidebar">
+<div class="sidebrand"><div class="eyebrow">Karantina Sumatera Selatan</div><h1>Rekap Media Sosial</h1><div class="sub" id="sideSub"></div></div>
+<nav class="sidenav" id="sideNav"></nav>
+<div class="sidefoot"><a class="btn sheetLink" target="_blank" rel="noopener">Buka Spreadsheet ↗</a><p>Versi baca-saja untuk dibagikan. Data dibaca langsung dari spreadsheet setiap halaman dibuka.</p></div>
+</aside>
+<div class="maincol">
+<header class="topbar">
+<div class="topbrand"><div><div class="e">Karantina Sumatera Selatan</div><div class="t">Rekap Media Sosial</div></div><a class="btn sheetLink" target="_blank" rel="noopener" style="min-height:40px;padding:8px 14px;font-size:13px">Spreadsheet ↗</a></div>
+<nav class="topnav" id="topNav"></nav>
+</header>
+<main class="wrap">
 <div class="headrow"><div>
 <div class="eyebrow">Karantina Sumatera Selatan</div>
 <h1>Rekap Media Sosial</h1>
 <div class="sub" id="sub"></div>
 </div>
-<a class="btn" id="sheetLink" target="_blank" rel="noopener">Buka Spreadsheet ↗</a>
+<a class="btn sheetLink" target="_blank" rel="noopener">Buka Spreadsheet ↗</a>
 </div>
+<section id="page-rekap">
 <section class="stats" id="stats"></section>
-<nav class="tabs">
-<button class="tab active" id="tabRekap">Rekap Konten</button>
-<button class="tab" id="tabAnalisis">Analisis &amp; Rekomendasi</button>
-</nav>
-<section id="viewRekap">
 <div class="controls">
 <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Cari judul konten..."></div>
 <select id="bulan"><option value="">Semua bulan</option></select>
@@ -123,19 +172,28 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 <div class="chips" id="chipJenis"></div>
 <div id="info" class="meta"></div>
 <div class="grid" id="grid"></div>
-<button class="more" id="more" hidden>Tampilkan lebih banyak</button>
+<nav class="pager" id="pager"></nav>
 <div class="card note"><b class="t">ⓘ Catatan kelengkapan data</b><p id="note"></p></div>
 </section>
-<section id="viewAnalisis" hidden>
-<div class="subtabs" id="subtabs"></div>
+<section id="page-analisis" hidden>
+<div class="pagehead"><h2>Analisis Bulanan</h2><p id="analisisSub"></p></div>
 <div id="analisisIsi"></div>
 </section>
+<section id="page-rekomendasi" hidden>
+<div class="pagehead"><h2>Rekomendasi &amp; Rencana</h2><p>Arah konten tahun depan dan rencana bulan berikutnya.</p></div>
+<div id="rekomendasiIsi"></div>
+</section>
+<section id="page-agenda" hidden>
+<div class="pagehead"><h2>Agenda Tim Pusat</h2><p>Agenda tahunan dari tim pusat dan pemetaannya ke konten UPT.</p></div>
+<div id="agendaIsi"></div>
+</section>
 <footer id="foot"></footer>
-</main></div>
+</main>
+</div></div></div>
 <script>
 const PW_HASH='177c9b4c5faeebabffc05349098985968519338e90e06a46341316f5926e5a26';
 const SHEET_ID='1NJP9UVI5ySVTL1pRMNhr9EJjyQ1MYnbTu19sWsTaM5U';
-let ROWS=[],ANALISIS=null,LIMIT=60,PF='',JN='',URUT='baru',SUB='bulanan';
+let ROWS=[],ANALISIS=null,PAGE=1,PF='',JN='',URUT='baru',HALAMAN='rekap';const PER=12;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
 heart:'<svg width="15" height="15" viewBox="0 0 24 24" fill="#f43f5e"><path d="M12 21s-8-5.3-10.5-10C.2 7.6 2.2 4 5.7 4c2 0 3.4 1.1 4.3 2.4h4C15 5.1 16.4 4 18.4 4c3.5 0 5.5 3.6 4.1 7C20 15.7 12 21 12 21Z" transform="scale(.92) translate(1,0)"/></svg>',
@@ -237,8 +295,8 @@ function renderChips(){
  document.getElementById('chipPlatform').innerHTML=pf.map(x=>'<button class="chipf'+(PF===x[0]?' active':'')+'" data-pf="'+x[0]+'">'+x[1]+'</button>').join('');
  const jn=[['','Semua jenis'],['Carousel','▦ Carousel ('+jenis('Carousel')+')'],['Video','▶ Video ('+jenis('Video')+')'],['Poster','▣ Poster ('+jenis('Poster')+')']];
  document.getElementById('chipJenis').innerHTML='<span class="lbl">Jenis konten:</span>'+jn.map(x=>'<button class="chipf'+(JN===x[0]?' active':'')+'" data-jn="'+x[0]+'">'+x[1]+'</button>').join('');
- document.querySelectorAll('[data-pf]').forEach(b=>b.addEventListener('click',()=>{PF=b.dataset.pf;LIMIT=60;renderChips();render()}));
- document.querySelectorAll('[data-jn]').forEach(b=>b.addEventListener('click',()=>{JN=b.dataset.jn;LIMIT=60;renderChips();render()}));
+ document.querySelectorAll('[data-pf]').forEach(b=>b.addEventListener('click',()=>{PF=b.dataset.pf;PAGE=1;renderChips();render()}));
+ document.querySelectorAll('[data-jn]').forEach(b=>b.addEventListener('click',()=>{JN=b.dataset.jn;PAGE=1;renderChips();render()}));
 }
 function filtered(){
  const q=document.getElementById('q').value.toLowerCase(),bl=document.getElementById('bulan').value;
@@ -249,8 +307,11 @@ function filtered(){
 const BADGEIKON={Carousel:'▦',Video:'▶',Poster:'▣'};
 function render(){
  const rows=filtered();
- document.getElementById('info').textContent='Menampilkan '+Math.min(LIMIT,rows.length)+' dari '+rows.length+' konten';
- document.getElementById('grid').innerHTML=rows.slice(0,LIMIT).map(r=>{
+ const totalHal=Math.max(1,Math.ceil(rows.length/PER));
+ if(PAGE>totalHal)PAGE=totalHal;
+ const awal=(PAGE-1)*PER,akhir=Math.min(awal+PER,rows.length);
+ document.getElementById('info').textContent=rows.length?('Menampilkan '+(awal+1)+'–'+akhir+' dari '+rows.length+' konten · Halaman '+PAGE+' dari '+totalHal):'Tidak ada konten yang cocok.';
+ document.getElementById('grid').innerHTML=rows.slice(awal,akhir).map(r=>{
   const badge=r.jenisKonten?'<span class="badge '+esc(r.jenisKonten)+'">'+(BADGEIKON[r.jenisKonten]||'')+' '+esc(r.jenisKonten)+'</span>':'<span class="badge ragu">Format belum dipastikan</span>';
   const prows=Object.keys(PLAT).filter(p=>r[p]).map(p=>{
    const P=PLAT[p];
@@ -258,31 +319,53 @@ function render(){
   }).join('');
   return '<article class="card konten"><div class="krow"><span class="tanggal">'+tglKapital(r.tanggal)+'</span>'+badge+'</div><div class="judul">'+esc(r.judul)+'</div>'+prows+'</article>';
  }).join('')||'<div class="card">Tidak ada konten yang cocok dengan filter.</div>';
- document.getElementById('more').hidden=rows.length<=LIMIT;
+ let pg='<button class="pgbtn" data-pg="prev"'+(PAGE<=1?' disabled':'')+'>← Sebelumnya</button>';
+ const dari=Math.max(1,Math.min(PAGE-2,totalHal-4)),sampai=Math.min(totalHal,dari+4);
+ if(dari>1)pg+='<button class="pgbtn" data-pg="1">1</button><span class="meta">…</span>';
+ for(let i=dari;i<=sampai;i++)pg+='<button class="pgbtn'+(i===PAGE?' active':'')+'" data-pg="'+i+'">'+i+'</button>';
+ if(sampai<totalHal)pg+='<span class="meta">…</span><button class="pgbtn" data-pg="'+totalHal+'">'+totalHal+'</button>';
+ pg+='<button class="pgbtn" data-pg="next"'+(PAGE>=totalHal?' disabled':'')+'>Berikutnya →</button>';
+ document.getElementById('pager').innerHTML=totalHal>1?pg:'';
+ document.querySelectorAll('[data-pg]').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.pg;
+  PAGE=v==='prev'?PAGE-1:v==='next'?PAGE+1:Number(v);
+  render();window.scrollTo({top:0,behavior:'smooth'});
+ }));
 }
 function daftar(items){return '<ul class="tight">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
 function renderAnalisis(){
- const el=document.getElementById('analisisIsi'),a=ANALISIS;
- const subs=[['bulanan','📈 Analisis Bulanan'],['rekomendasi','💡 Rekomendasi 2027'],['januari','🗓 Januari 2027'],['agenda','📋 Agenda Tim Pusat']];
- document.getElementById('subtabs').innerHTML=subs.map(x=>'<button class="subtab'+(SUB===x[0]?' active':'')+'" data-sub="'+x[0]+'">'+x[1]+'</button>').join('');
- document.querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',()=>{SUB=b.dataset.sub;renderAnalisis()}));
- if(!a){el.innerHTML='<div class="card">Isi analisis belum tersedia.</div>';return}
+ const a=ANALISIS;
+ if(!a){document.getElementById('analisisIsi').innerHTML='<div class="card">Isi analisis belum tersedia.</div>';return}
+ document.getElementById('analisisSub').textContent=(a.dibuat?a.dibuat+' · ':'')+'Jumlah konten, sebaran platform, dan konten teratas tiap bulan.';
  let h='<div class="stack">';
- if(SUB==='bulanan'){
-  const maxK=Math.max(...a.bulanan.map(b=>Number(b.konten)||0),1);
-  if(a.pola.length)h+='<div class="card"><h2>Gambaran besar</h2>'+daftar(a.pola)+'</div>';
-  h+='<div class="card"><h2>Jumlah konten per bulan</h2><div class="bars">'+a.bulanan.map(b=>'<div class="bcol"><span class="bv">'+esc(b.konten)+'</span><div class="bar'+((Number(b.konten)||0)===maxK?' peak':'')+'" style="height:'+Math.max(2,Math.round((Number(b.konten)||0)/maxK*78))+'%"></div><span class="bl">'+esc(b.bulan.slice(0,3))+'</span></div>').join('')+'</div></div>';
-  h+='<div class="mgrid">'+a.bulanan.map(b=>'<div class="card"><div class="mhead"><span class="mn">'+esc(b.bulan)+'</span><span class="mv">'+esc(b.konten)+'</span></div><div class="mdet">Facebook '+esc(b.fb)+' · Instagram '+esc(b.ig)+' · TikTok '+esc(b.tt)+' · YouTube '+esc(b.yt)+' · Website '+esc(b.web)+'<br>Like '+esc(b.like)+' · Komentar '+esc(b.komentar)+' · Share '+esc(b.share)+(b.teratas?'<br>Teratas bulan ini: <b>'+esc(b.teratas)+'</b>':'')+'</div></div>').join('')+'</div>';
-  if(a.catatanData.length)h+='<div class="card"><h2>Catatan data</h2>'+daftar(a.catatanData)+'</div>';
- }else if(SUB==='rekomendasi'){
-  h+='<div class="card"><h2>Rekomendasi 2027</h2>'+daftar(a.rekomendasi)+'</div>';
- }else if(SUB==='januari'){
-  h+='<div class="card"><h2>'+esc(a.rencanaJudul||'Rencana Januari 2027')+'</h2></div>';
-  h+=a.rencana.map(r=>'<div class="card"><h2>'+esc(r.minggu)+' — '+esc(r.tema)+'</h2><div class="mdet">Target '+esc(r.target)+' konten · '+esc(r.platform)+(r.angle?'<br>'+esc(r.angle):'')+'</div></div>').join('');
- }else{
-  h+='<div class="card"><h2>Agenda Tim Pusat</h2><div class="mdet">Belum ada agenda tahunan yang terisi. Setiap agenda yang turun dipetakan ke tema konten UPT, dijadwalkan sebelum hari-H, dan dievaluasi setelah tayang.</div><p class="meta">Agenda tampil baca-saja di versi eksternal; menambah/mengubah agenda dilakukan dari aplikasi ruang Muse.</p></div>';
- }
- el.innerHTML=h+'</div>';
+ const maxK=Math.max(...a.bulanan.map(b=>Number(b.konten)||0),1);
+ if(a.pola.length)h+='<div class="card"><h2>Gambaran besar</h2>'+daftar(a.pola)+'</div>';
+ h+='<div class="card"><h2>Jumlah konten per bulan</h2><div class="bars">'+a.bulanan.map(b=>'<div class="bcol"><span class="bv">'+esc(b.konten)+'</span><div class="bar'+((Number(b.konten)||0)===maxK?' peak':'')+'" style="height:'+Math.max(2,Math.round((Number(b.konten)||0)/maxK*78))+'%"></div><span class="bl">'+esc(b.bulan.slice(0,3))+'</span></div>').join('')+'</div><div class="legend"><span><i style="background:#0d9488"></i>Konten per bulan</span><span><i style="background:#f59e0b"></i>Bulan terbanyak</span></div></div>';
+ h+='<div class="mgrid">'+a.bulanan.map(b=>'<div class="card"><div class="mhead"><span class="mn">'+esc(b.bulan)+'</span><span class="mv">'+esc(b.konten)+'</span></div><div class="mdet">Facebook '+esc(b.fb)+' · Instagram '+esc(b.ig)+' · TikTok '+esc(b.tt)+' · YouTube '+esc(b.yt)+' · Website '+esc(b.web)+'<br>Like '+esc(b.like)+' · Komentar '+esc(b.komentar)+' · Share '+esc(b.share)+(b.teratas?'<br>Teratas bulan ini: <b>'+esc(b.teratas)+'</b>':'')+'</div></div>').join('')+'</div>';
+ if(a.catatanData.length)h+='<div class="card"><h2>Catatan data</h2>'+daftar(a.catatanData)+'</div>';
+ document.getElementById('analisisIsi').innerHTML=h+'</div>';
+ let r='<div class="stack"><div class="card"><h2>Rekomendasi 2027</h2>'+daftar(a.rekomendasi)+'</div>';
+ r+='<div class="card"><h2>'+esc(a.rencanaJudul||'Rencana Januari 2027')+'</h2><div class="mdet">Rencana minggu per minggu untuk bulan berikutnya.</div></div>';
+ r+=a.rencana.map(x=>'<div class="card"><h2>'+esc(x.minggu)+' — '+esc(x.tema)+'</h2><div class="mdet">Target '+esc(x.target)+' konten · '+esc(x.platform)+(x.angle?'<br>'+esc(x.angle):'')+'</div></div>').join('');
+ document.getElementById('rekomendasiIsi').innerHTML=r+'</div>';
+ document.getElementById('agendaIsi').innerHTML='<div class="stack"><div class="card"><h2>Agenda Tim Pusat</h2><div class="mdet">Belum ada agenda tahunan yang terisi. Setiap agenda yang turun dipetakan ke tema konten UPT, dijadwalkan sebelum hari-H, dan dievaluasi setelah tayang.</div><p class="meta">Agenda tampil baca-saja di versi eksternal; menambah/mengubah agenda dilakukan dari aplikasi ruang Muse.</p></div></div>';
+}
+const NAVIKON={
+ rekap:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v16"/></svg>',
+ analisis:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ rekomendasi:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>',
+ agenda:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
+const NAV=[['rekap','Rekap Konten'],['analisis','Analisis'],['rekomendasi','Rekomendasi'],['agenda','Agenda']];
+function renderNav(){
+ const h=NAV.map(x=>'<button class="navbtn'+(HALAMAN===x[0]?' active':'')+'" data-page="'+x[0]+'">'+NAVIKON[x[0]]+x[1]+'</button>').join('');
+ document.getElementById('sideNav').innerHTML=h;
+ document.getElementById('topNav').innerHTML=h;
+ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>tampilHalaman(b.dataset.page)));
+}
+function tampilHalaman(p){
+ HALAMAN=p;
+ for(const x of NAV)document.getElementById('page-'+x[0]).hidden=x[0]!==p;
+ renderNav();window.scrollTo({top:0,behavior:'smooth'});
 }
 async function sha256(s){
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
@@ -298,12 +381,13 @@ async function unlock(){
   const hasil=petakanBaris(tList);ROWS=hasil.rows;ANALISIS=parseAnalisis(tAnalisis);
   const terbaru=ROWS.length?tgl(ROWS[0].tanggal):'-';
   document.getElementById('sub').textContent='Periode '+hasil.tahun+' · '+ROWS.length+' konten · konten terakhir '+terbaru+' · data dibaca langsung dari spreadsheet setiap halaman dibuka, jadi selalu terbaru.';
-  document.getElementById('sheetLink').href='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit';
+  document.querySelectorAll('.sheetLink').forEach(a=>a.href='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit');
+  document.getElementById('sideSub').textContent='Periode '+hasil.tahun+' · '+ROWS.length+' konten · terakhir '+terbaru;
   const bulanSel=document.getElementById('bulan');
   for(let i=0;i<12;i++){const mm=String(i+1).padStart(2,'0'),n=ROWS.filter(r=>r.tanggal.slice(5,7)===mm).length;if(n)bulanSel.innerHTML+='<option value="'+mm+'">'+BULANNAMA[i]+' ('+n+')</option>'}
   document.getElementById('note').textContent='Judul/konten yang sama digabung satu baris, infografis masuk Link Website. Strip (–) berarti angka tidak tampil di halaman publik platform tersebut. Data halaman ini mengikuti isi spreadsheet rekap terakhir.';
   document.getElementById('foot').textContent='Versi baca-saja untuk dibagikan. Data diambil langsung dari spreadsheet saat halaman dibuka.';
-  renderStats();renderChips();render();renderAnalisis();
+  renderStats();renderChips();render();renderAnalisis();renderNav();
   document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;
  }catch(e){
   err.textContent='Gagal membaca spreadsheet. Coba muat ulang halaman.';
@@ -312,11 +396,7 @@ async function unlock(){
 }
 document.getElementById('open').addEventListener('click',unlock);
 document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
-document.getElementById('q').addEventListener('input',()=>{LIMIT=60;render()});
-document.getElementById('bulan').addEventListener('change',()=>{LIMIT=60;render()});
+document.getElementById('q').addEventListener('input',()=>{PAGE=1;render()});
+document.getElementById('bulan').addEventListener('change',()=>{PAGE=1;render()});
 document.getElementById('urut').addEventListener('click',e=>{URUT=URUT==='baru'?'lama':'baru';e.target.textContent=URUT==='baru'?'Terbaru dulu ↓':'Terlama dulu ↑';render()});
-document.getElementById('more').addEventListener('click',()=>{LIMIT+=120;render()});
-const tR=document.getElementById('tabRekap'),tA=document.getElementById('tabAnalisis');
-tR.addEventListener('click',()=>{tR.classList.add('active');tA.classList.remove('active');document.getElementById('viewRekap').hidden=false;document.getElementById('viewAnalisis').hidden=true});
-tA.addEventListener('click',()=>{tA.classList.add('active');tR.classList.remove('active');document.getElementById('viewAnalisis').hidden=false;document.getElementById('viewRekap').hidden=true});
 </script></body></html>
