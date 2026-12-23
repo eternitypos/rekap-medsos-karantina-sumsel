@@ -194,6 +194,42 @@ body{background:linear-gradient(180deg,#e6fff8 0,#f4fbfa 260px,#f7faf9 100%)}
 .chips .lbl{flex:none}
 .filteraksi{display:flex;gap:8px;flex-wrap:wrap}
 .stats{margin-top:14px}
+
+/* Klik bulan di Analisis -> detail analisis bulan (24 Des 2026) */
+.bcol{border:0;background:transparent;font-family:inherit;cursor:pointer;padding:0;border-radius:12px;min-width:0}
+.bcol .bar{display:block}
+.bcol:active .bar{filter:brightness(1.15)}
+.bcol:focus-visible,.mcard:focus-visible{outline:3px solid rgba(6,182,212,.55);outline-offset:2px}
+.mcard{text-align:left;font-family:inherit;color:inherit;cursor:pointer;width:100%}
+.mcard .mklik{color:var(--teal);font-size:13px;font-weight:800;margin-top:8px}
+.bars-note{color:var(--muted);font-size:13px;margin-top:8px}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(4,32,29,.55);display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--card);color:var(--text);width:100%;max-width:720px;max-height:88dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(96px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+@media(min-width:720px){.modal-bg{align-items:center;padding:20px}.modal{border-radius:26px;padding-bottom:22px;max-height:90dvh}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-18px;background:var(--card);padding:14px 0 10px;z-index:2}
+.modal-head h2{font-size:22px;margin:0}
+.modal-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--soft);color:var(--text);font-size:20px;font-weight:800;cursor:pointer;font-family:inherit}
+.dhero{background:linear-gradient(135deg,#0f766e,#0891b2);color:#fff;border-radius:20px;padding:16px;margin:6px 0 14px}
+.dhero .big{font-size:34px;font-weight:800;line-height:1.1}
+.dhero .det{font-size:14px;opacity:.94;line-height:1.6}
+.dhero .lengkap-bar{background:rgba(255,255,255,.25)}
+.dhero .lengkap-bar i{background:#fff}
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media(min-width:560px){.dgrid{grid-template-columns:repeat(4,1fr)}}
+.dstat{background:var(--soft);border:1px solid var(--border);border-radius:16px;padding:12px}
+.dstat .v{font-size:20px;font-weight:800}
+.dstat .l{color:var(--muted);font-size:12px;font-weight:700}
+.dsec{margin:18px 0 8px;font-size:16px;font-weight:800}
+.prowbar{display:grid;grid-template-columns:104px 1fr 40px;align-items:center;gap:10px;margin:8px 0;font-size:14px;font-weight:700}
+.prowbar .track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.prowbar .track i{display:block;height:100%;border-radius:999px}
+.prowbar .n{text-align:right}
+.dlist{display:flex;flex-direction:column;gap:8px}
+.ditem{border:1px solid var(--border);border-radius:16px;padding:11px 13px;background:var(--card)}
+.ditem .t{font-weight:800;font-size:14px;line-height:1.45}
+.ditem .m{color:var(--muted);font-size:13px;line-height:1.55;margin-top:3px}
+.ditem a{color:var(--teal);font-weight:800;text-decoration:none}
+.dcta{display:block;width:100%;min-height:52px;margin-top:18px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(13,148,136,.28)}
 </style></head><body>
 <div id="lock" class="lock">
 <div class="eyebrow">Karantina Sumatera Selatan</div>
@@ -261,6 +297,7 @@ body{background:linear-gradient(180deg,#e6fff8 0,#f4fbfa 260px,#f7faf9 100%)}
 <footer id="foot"></footer>
 <nav class="bottomnav" id="bottomNav"></nav>
 </main>
+<div id="modalBulan" hidden></div>
 </div></div></div>
 <script>
 const PW_HASH='177c9b4c5faeebabffc05349098985968519338e90e06a46341316f5926e5a26';
@@ -474,17 +511,76 @@ function unduhCSV(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rekap-medsos-karantina-sumsel-filter.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function daftar(items){return '<ul class="tight">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
+// Ringkasan bulan dihitung langsung dari baris List Postingan (ROWS) agar
+// batang, kartu, dan detail klik selalu sama dengan daftar Rekap terfilter.
+function ringkasBulan(mm){
+ const rows=ROWS.filter(r=>r.tanggal.slice(5,7)===mm);
+ const sum=k=>rows.reduce((t,r)=>t+(r[k]||0),0);
+ const ada=k=>rows.some(r=>r[k]!=null);
+ const metrik=k=>ada(k)?sum(k):null;
+ return {mm,nama:BULANNAMA[Number(mm)-1],rows,konten:rows.length,
+  fb:rows.filter(r=>r.fb).length,ig:rows.filter(r=>r.ig).length,tt:rows.filter(r=>r.tt).length,
+  yt:rows.filter(r=>r.yt).length,web:rows.filter(r=>r.web).length,info:rows.filter(r=>r.info).length,
+  lengkap:rows.filter(lengkapOf).length,
+  like:rows.length?totLike({fbLike:sum('fbLike'),igLike:sum('igLike'),ttLike:sum('ttLike'),ytLike:sum('ytLike')}):0,
+  komentar:sum('fbKomentar')+sum('igKomentar')+sum('ttKomentar')+sum('ytKomentar'),
+  share:sum('fbShare')+sum('igShare')+sum('ttShare')+sum('ytShare'),
+  views:ada('fbViews')||ada('igViews')||ada('ttViews')||ada('ytViews')?sum('fbViews')+sum('igViews')+sum('ttViews')+sum('ytViews'):null,
+  carousel:rows.filter(r=>r.jenisKonten==='Carousel').length,
+  video:rows.filter(r=>r.jenisKonten==='Video').length,
+  poster:rows.filter(r=>r.jenisKonten==='Poster').length,
+  teratas:[...rows].sort((a,b)=>totInteraksi(b)-totInteraksi(a)||totViews(b)-totViews(a)).slice(0,3)};
+}
+function tutupDetailBulan(){const m=document.getElementById('modalBulan');m.hidden=true;m.innerHTML='';document.body.style.overflow=''}
+function lihatBulanDiRekap(mm){
+ tutupDetailBulan();
+ PF='';JN='';URUT='baru';TAMPIL=PER;
+ document.getElementById('q').value='';
+ document.getElementById('urut').value='baru';
+ document.getElementById('bulan').value=mm;
+ renderPanel();renderChips();render();tampilHalaman('rekap');
+}
+function bukaDetailBulan(mm){
+ const b=ringkasBulan(mm);
+ const pct=b.konten?Math.round(b.lengkap/b.konten*1000)/10:0;
+ const plat=[['Facebook',b.fb,'#1877f2'],['Instagram',b.ig,'#d62976'],['TikTok',b.tt,'#0f766e'],['YouTube',b.yt,'#dc2626'],['Website',b.web,'#b45309'],['Infografis',b.info,'#7c3aed']];
+ const itemKonten=r=>{
+  const links=Object.keys(PLAT).filter(p=>r[p]).map(p=>'<a target="_blank" rel="noopener" href="'+esc(r[p])+'">'+PLAT[p].nama+' ↗</a>').join(' · ');
+  return '<div class="ditem"><div class="t">'+esc(r.judul)+'</div><div class="m">'+tgl(r.tanggal)+(r.jenisKonten?' · '+esc(r.jenisKonten):'')+' · Interaksi '+fmt(totInteraksi(r))+' · Like '+fmt(totLike(r))+' · Views '+fmt(totViews(r)||null)+(lengkapOf(r)?' · ✓ Lengkap':' · Belum lengkap')+(links?'<br>'+links:'')+'</div></div>';
+ };
+ let h='<div class="modal-bg" id="modalBg"><div class="modal" role="dialog" aria-modal="true" aria-label="Analisis bulan '+esc(b.nama)+'">';
+ h+='<div class="modal-head"><div><div class="eyebrow">Analisis per bulan</div><h2>'+esc(b.nama)+'</h2></div><button class="modal-x" id="modalTutup" aria-label="Tutup">×</button></div>';
+ h+='<div class="dhero"><div class="big">'+b.konten+' konten</div><div class="det">'+b.lengkap+' dari '+b.konten+' lengkap FB+IG+TikTok ('+String(pct).replace('.',',')+'%) · '+(b.konten-b.lengkap)+' belum lengkap</div><div class="lengkap-bar"><i style="width:'+pct+'%"></i></div></div>';
+ h+='<div class="dsec">Sebaran platform</div>'+plat.map(x=>'<div class="prowbar"><span>'+x[0]+'</span><span class="track"><i style="width:'+(b.konten?Math.round(x[1]/b.konten*100):0)+'%;background:'+x[2]+'"></i></span><span class="n">'+x[1]+'</span></div>').join('');
+ h+='<div class="dsec">Interaksi bulan ini</div><div class="dgrid">'
+  +[['Like',b.like],['Komentar',b.komentar],['Share',b.share],['Views',b.views],['Total interaksi',b.like+b.komentar+b.share],['Carousel',b.carousel],['Video',b.video],['Poster',b.poster]]
+   .map(x=>'<div class="dstat"><div class="v">'+fmt(x[1])+'</div><div class="l">'+x[0]+'</div></div>').join('')+'</div>';
+ if(b.teratas.length)h+='<div class="dsec">Konten teratas bulan ini</div><div class="dlist">'+b.teratas.map(itemKonten).join('')+'</div>';
+ const daftarBulan=[...b.rows].sort((x,y)=>String(y.tanggal).localeCompare(String(x.tanggal))).slice(0,12);
+ if(daftarBulan.length)h+='<div class="dsec">Konten '+esc(b.nama)+' ('+b.konten+')</div><div class="dlist">'+daftarBulan.map(itemKonten).join('')+'</div>'
+  +(b.konten>12?'<p class="bars-note">Menampilkan 12 terbaru dari '+b.konten+' konten bulan ini. Sisanya lewat tombol di bawah.</p>':'');
+ h+='<button class="dcta" id="modalLihatRekap">Lihat '+b.konten+' konten '+esc(b.nama)+' di Rekap</button>';
+ h+='</div></div>';
+ const m=document.getElementById('modalBulan');
+ m.innerHTML=h;m.hidden=false;document.body.style.overflow='hidden';
+ document.getElementById('modalTutup').addEventListener('click',tutupDetailBulan);
+ document.getElementById('modalLihatRekap').addEventListener('click',()=>lihatBulanDiRekap(mm));
+ document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')tutupDetailBulan()});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupDetailBulan()});
 function renderAnalisis(){
  const a=ANALISIS;
  if(!a){document.getElementById('analisisIsi').innerHTML='<div class="card">Isi analisis belum tersedia.</div>';return}
- document.getElementById('analisisSub').textContent=(a.dibuat?a.dibuat+' · ':'')+'Jumlah konten, sebaran platform, dan konten teratas tiap bulan.';
+ document.getElementById('analisisSub').textContent=(a.dibuat?a.dibuat+' · ':'')+'Jumlah konten, sebaran platform, dan konten teratas tiap bulan. Klik batang atau kartu bulan untuk analisis lengkapnya.';
  let h='<div class="stack">';
- const maxK=Math.max(...a.bulanan.map(b=>Number(b.konten)||0),1);
+ const bulanan=BULANNAMA.map((_,i)=>ringkasBulan(String(i+1).padStart(2,'0')));
+ const maxK=Math.max(...bulanan.map(b=>b.konten),1);
  if(a.pola.length)h+='<div class="card"><h2>Gambaran besar</h2>'+daftar(a.pola)+'</div>';
- h+='<div class="card"><h2>Jumlah konten per bulan</h2><div class="bars">'+a.bulanan.map(b=>'<div class="bcol"><span class="bv">'+esc(b.konten)+'</span><div class="bar'+((Number(b.konten)||0)===maxK?' peak':'')+'" style="height:'+Math.max(2,Math.round((Number(b.konten)||0)/maxK*78))+'%"></div><span class="bl">'+esc(b.bulan.slice(0,3))+'</span></div>').join('')+'</div><div class="legend"><span><i style="background:#0d9488"></i>Konten per bulan</span><span><i style="background:#f59e0b"></i>Bulan terbanyak</span></div></div>';
- h+='<div class="mgrid">'+a.bulanan.map(b=>'<div class="card"><div class="mhead"><span class="mn">'+esc(b.bulan)+'</span><span class="mv">'+esc(b.konten)+'</span></div><div class="mdet">Facebook '+esc(b.fb)+' · Instagram '+esc(b.ig)+' · TikTok '+esc(b.tt)+' · YouTube '+esc(b.yt)+' · Website '+esc(b.web)+'<br>Like '+esc(b.like)+' · Komentar '+esc(b.komentar)+' · Share '+esc(b.share)+(b.teratas?'<br>Teratas bulan ini: <b>'+esc(b.teratas)+'</b>':'')+'</div></div>').join('')+'</div>';
+ h+='<div class="card"><h2>Jumlah konten per bulan</h2><div class="bars">'+bulanan.map(b=>'<button type="button" class="bcol" data-bulan="'+b.mm+'" aria-label="Lihat analisis '+esc(b.nama)+'"><span class="bv">'+b.konten+'</span><span class="bar'+(b.konten===maxK?' peak':'')+'" style="height:'+Math.max(2,Math.round(b.konten/maxK*78))+'%"></span><span class="bl">'+esc(b.nama.slice(0,3))+'</span></button>').join('')+'</div><div class="legend"><span><i style="background:#0d9488"></i>Konten per bulan</span><span><i style="background:#f59e0b"></i>Bulan terbanyak</span></div><p class="bars-note">Klik batang bulan untuk membuka analisis bulan itu.</p></div>';
+ h+='<div class="mgrid">'+bulanan.map(b=>'<button type="button" class="card mcard" data-bulan="'+b.mm+'" aria-label="Lihat analisis '+esc(b.nama)+'"><span class="mhead"><span class="mn">'+esc(b.nama)+'</span><span class="mv">'+b.konten+'</span></span><span class="mdet" style="display:block">Facebook '+b.fb+' · Instagram '+b.ig+' · TikTok '+b.tt+' · YouTube '+b.yt+' · Website '+b.web+'<br>Like '+fmt(b.like)+' · Komentar '+fmt(b.komentar)+' · Share '+fmt(b.share)+' · Views '+fmt(b.views)+'<br>Lengkap FB+IG+TikTok: '+b.lengkap+' dari '+b.konten+(b.teratas.length?'<br>Teratas bulan ini: <b>'+esc(b.teratas[0].judul)+'</b>':'')+'</span><span class="mklik" style="display:block">Lihat analisis '+esc(b.nama)+' →</span></button>').join('')+'</div>';
  if(a.catatanData.length)h+='<div class="card"><h2>Catatan data</h2>'+daftar(a.catatanData)+'</div>';
  document.getElementById('analisisIsi').innerHTML=h+'</div>';
+ document.querySelectorAll('#analisisIsi [data-bulan]').forEach(el=>el.addEventListener('click',()=>bukaDetailBulan(el.dataset.bulan)));
  let r='<div class="stack"><div class="card"><h2>Rekomendasi 2027</h2>'+daftar(a.rekomendasi)+'</div>';
  if(a.kalender&&a.kalender.length){r+='<div class="card"><h2>Kalender momen 2027</h2><div class="mdet">Momen besar disiapkan 2-4 minggu sebelum hari-H. Tanggal Ramadan, Idul Fitri, dan Idul Adha bersifat perkiraan sampai penetapan resmi pemerintah/sidang isbat.</div></div>';r+=a.kalender.map(x=>'<div class="card"><h2>'+esc(x.momen)+'</h2><div class="mdet"><b>'+esc(x.tanggal)+'</b>'+(x.tema?'<br>Tema: '+esc(x.tema):'')+(x.persiapan?'<br>Persiapan: '+esc(x.persiapan):'')+'</div></div>').join('')}
  r+='<div class="card"><h2>'+esc(a.rencanaJudul||'Rencana Januari 2027')+'</h2><div class="mdet">Rencana minggu per minggu untuk bulan berikutnya.</div></div>';
