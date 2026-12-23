@@ -220,6 +220,8 @@ body{background:linear-gradient(180deg,#e6fff8 0,#f4fbfa 260px,#f7faf9 100%)}
 .dstat .v{font-size:20px;font-weight:800}
 .dstat .l{color:var(--muted);font-size:12px;font-weight:700}
 .dsec{margin:18px 0 8px;font-size:16px;font-weight:800}
+.dnarasi{background:var(--soft);border:1px solid var(--border);border-radius:16px;padding:4px 14px}
+.dnarasi p{margin:10px 0;font-size:14px;line-height:1.65}
 .prowbar{display:grid;grid-template-columns:104px 1fr 40px;align-items:center;gap:10px;margin:8px 0;font-size:14px;font-weight:700}
 .prowbar .track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
 .prowbar .track i{display:block;height:100%;border-radius:999px}
@@ -540,6 +542,44 @@ function lihatBulanDiRekap(mm){
  document.getElementById('bulan').value=mm;
  renderPanel();renderChips();render();tampilHalaman('rekap');
 }
+// Narasi analisis bulan: hanya faktor yang terlihat dari data rekap,
+// tanpa mengarang sebab eksternal (agenda/kegiatan) yang tidak tercatat.
+function narasiBulan(b){
+ const semua=BULANNAMA.map((_,i)=>ringkasBulan(String(i+1).padStart(2,'0')));
+ const inter=x=>x.like+x.komentar+x.share;
+ const totalKonten=semua.reduce((t,x)=>t+x.konten,0);
+ const totalLengkap=semua.reduce((t,x)=>t+x.lengkap,0);
+ const rata=totalKonten/12;
+ const urut=[...semua].sort((x,y)=>y.konten-x.konten);
+ const urutInter=[...semua].sort((x,y)=>inter(y)-inter(x));
+ const tertinggi=urut[0],terendah=urut[urut.length-1],tertinggiInter=urutInter[0];
+ const posisi=urut.findIndex(x=>x.mm===b.mm)+1;
+ const posisiInter=urutInter.findIndex(x=>x.mm===b.mm)+1;
+ const prev=Number(b.mm)>1?semua[Number(b.mm)-2]:null;
+ const pct=(a,c)=>c?Math.round(a/c*1000)/10:0;
+ const angka=v=>String(Math.round(v*10)/10).replace('.',',');
+ const platCount=[['Facebook',b.fb],['Instagram',b.ig],['TikTok',b.tt],['YouTube',b.yt],['Website',b.web],['Infografis',b.info]].sort((x,y)=>y[1]-x[1]);
+ const sumRows=ks=>b.rows.reduce((t,r)=>t+ks.reduce((s,k)=>s+(r[k]||0),0),0);
+ const platInter=[['Facebook',sumRows(['fbLike','fbKomentar','fbShare'])],['Instagram',sumRows(['igLike','igKomentar','igShare'])],['TikTok',sumRows(['ttLike','ttKomentar','ttShare'])],['YouTube',sumRows(['ytLike','ytKomentar','ytShare'])]].sort((x,y)=>y[1]-x[1]);
+ const jenis=[['Carousel',b.carousel],['Video',b.video],['Poster',b.poster]].sort((x,y)=>y[1]-x[1]);
+ const totalInter=inter(b);
+ const top=b.teratas[0]||null;
+ const topInter=top?totInteraksi(top):0;
+ const pctLengkap=pct(b.lengkap,b.konten),pctLengkapTahun=pct(totalLengkap,totalKonten);
+ const paras=[];
+ paras.push('Bulan tertinggi tahun ini adalah '+tertinggi.nama+' dengan '+tertinggi.konten+' konten, dan terendah '+terendah.nama+' dengan '+terendah.konten+' konten. '+b.nama+' berada di posisi ke-'+posisi+' dari 12 bulan dengan '+b.konten+' konten, '+(b.konten>=rata?angka(b.konten-rata)+' di atas':' '+angka(rata-b.konten)+' di bawah')+' rata-rata bulanan '+angka(rata)+' konten'+(prev?', dan '+(b.konten===prev.konten?'sama dengan':(b.konten>prev.konten?'naik '+(b.konten-prev.konten):'turun '+(prev.konten-b.konten))+' dari '+prev.nama+' ('+prev.konten+' konten)'):'')+'.');
+ paras.push('Dari sisi interaksi, bulan tertinggi adalah '+tertinggiInter.nama+' dengan '+fmt(inter(tertinggiInter))+' interaksi (like+komentar+share). '+b.nama+' di posisi ke-'+posisiInter+' dengan '+fmt(totalInter)+' interaksi'+(b.konten?', rata-rata '+angka(totalInter/b.konten)+' interaksi per konten':'')+'.');
+ if(platCount[0][1]>0)paras.push('Penyumbang konten terbanyak bulan ini '+platCount[0][0]+' ('+platCount[0][1]+' dari '+b.konten+' konten, '+angka(pct(platCount[0][1],b.konten))+'%)'+(platInter[0][1]>0?', sedangkan penyumbang interaksi terbanyak '+platInter[0][0]+' ('+fmt(platInter[0][1])+' dari '+fmt(totalInter)+' interaksi, '+angka(pct(platInter[0][1],totalInter))+'%)':'')+'. Jenis konten dominan '+jenis[0][0]+' ('+jenis[0][1]+' konten'+(jenis[1][1]>0?', disusul '+jenis[1][0]+' '+jenis[1][1]:'')+').');
+ if(top&&topInter>0)paras.push('Konten teratasnya “'+top.judul+'” menyumbang '+fmt(topInter)+' interaksi, '+angka(pct(topInter,totalInter))+'% dari total interaksi bulan ini'+(pct(topInter,totalInter)>=25?', jadi capaian bulan ini cukup bertumpu pada satu konten itu':', jadi interaksinya tidak bertumpu pada satu konten saja')+'.');
+ paras.push('Kelengkapan FB+IG+TikTok bulan ini '+angka(pctLengkap)+'% ('+b.lengkap+' dari '+b.konten+'), '+(pctLengkap>=pctLengkapTahun?'di atas':'di bawah')+' kelengkapan setahun '+angka(pctLengkapTahun)+'% ('+totalLengkap+' dari '+totalKonten+').');
+ const kesimpulan=b.mm===tertinggi.mm
+  ?'Kesimpulannya, '+b.nama+' adalah bulan tertinggi tahun ini karena volume kontennya paling banyak ('+b.konten+', '+angka(pct(b.konten,totalKonten))+'% dari setahun), ditopang '+platCount[0][0]+' dan format '+jenis[0][0]+'.'
+  :(b.mm===terendah.mm
+   ?'Kesimpulannya, '+b.nama+' adalah bulan terendah tahun ini karena volume kontennya paling sedikit ('+b.konten+'), sehingga peluang interaksinya ikut kecil.'
+   :'Kesimpulannya, posisi '+b.nama+' (ke-'+posisi+' dari 12) terutama ditentukan volume '+b.konten+' kontennya dibanding rata-rata '+angka(rata)+', dengan '+platCount[0][0]+' sebagai penyumbang terbanyak dan format '+jenis[0][0]+' yang dominan.');
+ paras.push(kesimpulan+' Data rekap tidak mencatat sebab eksternal seperti agenda atau kegiatan, jadi alasan di atas murni faktor yang terlihat dari data.');
+ return '<div class="dsec">Analisis</div><div class="dnarasi">'+paras.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
+}
 function bukaDetailBulan(mm){
  const b=ringkasBulan(mm);
  const pct=b.konten?Math.round(b.lengkap/b.konten*1000)/10:0;
@@ -551,6 +591,7 @@ function bukaDetailBulan(mm){
  let h='<div class="modal-bg" id="modalBg"><div class="modal" role="dialog" aria-modal="true" aria-label="Analisis bulan '+esc(b.nama)+'">';
  h+='<div class="modal-head"><div><div class="eyebrow">Analisis per bulan</div><h2>'+esc(b.nama)+'</h2></div><button class="modal-x" id="modalTutup" aria-label="Tutup">×</button></div>';
  h+='<div class="dhero"><div class="big">'+b.konten+' konten</div><div class="det">'+b.lengkap+' dari '+b.konten+' lengkap FB+IG+TikTok ('+String(pct).replace('.',',')+'%) · '+(b.konten-b.lengkap)+' belum lengkap</div><div class="lengkap-bar"><i style="width:'+pct+'%"></i></div></div>';
+ h+=narasiBulan(b);
  h+='<div class="dsec">Sebaran platform</div>'+plat.map(x=>'<div class="prowbar"><span>'+x[0]+'</span><span class="track"><i style="width:'+(b.konten?Math.round(x[1]/b.konten*100):0)+'%;background:'+x[2]+'"></i></span><span class="n">'+x[1]+'</span></div>').join('');
  h+='<div class="dsec">Interaksi bulan ini</div><div class="dgrid">'
   +[['Like',b.like],['Komentar',b.komentar],['Share',b.share],['Views',b.views],['Total interaksi',b.like+b.komentar+b.share],['Carousel',b.carousel],['Video',b.video],['Poster',b.poster]]
