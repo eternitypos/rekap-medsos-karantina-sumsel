@@ -1,13 +1,11 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Rekap Media Sosial Karantina Sumatera Selatan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 :root{--bg1:#ccfbf1;--bg2:#ecfeff;--bg3:#f0fdfa;--card:#fff;--soft:#f0fdfa;--text:#0f172a;--muted:#5b6b7a;--border:#d7ece7;--teal:#0d9488;--cyan:#06b6d4;--grad:linear-gradient(120deg,#0d9488,#06b6d4);--shadow:0 1px 3px rgba(15,23,42,.06),0 4px 14px rgba(13,148,136,.06)}
 @media(prefers-color-scheme:dark){:root{--bg1:#04211d;--bg2:#062a33;--bg3:#041a18;--card:#0b2e2a;--soft:#0a2723;--text:#ecfdf5;--muted:#9db8b2;--border:#17453f;--teal:#2dd4bf;--cyan:#22d3ee;--shadow:0 1px 3px rgba(0,0,0,.35)}}
-body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);background-attachment:fixed;color:var(--text);min-height:100vh}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);background-attachment:fixed;color:var(--text);min-height:100vh}
 .wrap{max-width:1152px;margin:auto;padding:20px 16px 40px}
 @media(min-width:640px){.wrap{padding-left:24px;padding-right:24px}}
 .eyebrow{color:var(--teal);font-weight:700;font-size:13px;letter-spacing:.02em}
@@ -145,6 +143,38 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 .miss{display:flex;gap:6px;flex-wrap:wrap}
 .miss span{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(220,38,38,.10);color:#dc2626}
 .miss span.ok{background:rgba(13,148,136,.12);color:#0d9488}
+
+/* Redesign 23 Des 2026: inspirasi dashboard mobile modern (hero number,
+   bottom nav, chip scroll horizontal, kartu ringkas) — tetap ringan */
+body{background:linear-gradient(180deg,#e6fff8 0,#f4fbfa 260px,#f7faf9 100%)}
+.wrap{padding-bottom:110px}
+.card{border-radius:24px;box-shadow:0 2px 10px rgba(13,80,70,.06)}
+.stats{display:flex;overflow-x:auto;gap:10px;padding:4px 2px 10px;scrollbar-width:none}
+.stats::-webkit-scrollbar{display:none}
+.stats .card{flex:0 0 168px}
+.stats .stat-total{flex-basis:200px}
+.lengkap-panel{background:linear-gradient(135deg,#0f766e,#0891b2);color:#fff;border:0}
+.lengkap-panel .eyebrow,.lengkap-panel .lengkap-pct{color:#a7f3ea}
+.lengkap-panel .lengkap-big small{color:#d7f5ef}
+.lengkap-bar{background:rgba(255,255,255,.25)}
+.lengkap-bar i{background:#fff}
+.lengkap-panel .chipf{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+.lengkap-panel .chipf.active{background:#fff;color:#0f766e}
+.controls{position:sticky;top:64px;z-index:15;background:rgba(244,251,250,.92);backdrop-filter:blur(10px);padding:8px 0;border-radius:16px}
+.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chipf{flex:none;min-height:44px}
+.konten{border-radius:24px}
+.judul{font-size:17px}
+.prow{background:var(--soft)}
+.bottomnav{display:none}
+@media(max-width:1023px){
+ .topnav{display:none}
+ .bottomnav{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:999px;box-shadow:0 10px 30px rgba(13,80,70,.18);padding:6px}
+ .bottomnav .navbtn{flex:1;justify-content:center;min-height:48px;padding:8px 4px;border-radius:999px;font-size:12px;flex-direction:column;gap:2px}
+ .controls{top:58px}
+}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(180deg,#04211d,#041a18)}.controls{background:rgba(4,26,24,.92)}.bottomnav{background:rgba(6,32,29,.94)}}
 </style></head><body>
 <div id="lock" class="lock">
 <div class="eyebrow">Karantina Sumatera Selatan</div>
@@ -177,7 +207,7 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 <section class="stats" id="stats"></section>
 <div class="card lengkap-panel" id="panelLengkap"></div>
 <div class="controls">
-<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Cari judul konten..."></div>
+<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Cari judul atau caption..."></div>
 <select id="bulan"><option value="">Semua bulan</option></select>
 <select id="urut"><option value="baru">Terbaru dulu</option><option value="lama">Terlama dulu</option><option value="interaksi">Interaksi terbanyak</option><option value="like">Like terbanyak</option><option value="views">Views terbanyak</option></select>
 <button class="chipf" id="unduhCsv" style="min-height:48px">⬇ Unduh CSV hasil filter</button>
@@ -203,6 +233,7 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 <div id="agendaIsi"></div>
 </section>
 <footer id="foot"></footer>
+<nav class="bottomnav" id="bottomNav"></nav>
 </main>
 </div></div></div>
 <script>
@@ -297,7 +328,7 @@ function petakanBaris(values){
   igLike:angka(cell(r,18)),igKomentar:angka(cell(r,19)),igShare:angka(cell(r,20)),
   ttLike:angka(cell(r,21)),ttKomentar:angka(cell(r,22)),ttShare:angka(cell(r,23)),
   ytViews:angka(cell(r,24)),ytLike:angka(cell(r,25)),ytKomentar:angka(cell(r,26)),ytShare:angka(cell(r,27)),
-  jenisKonten:cell(r,28),fbViews:angka(cell(r,29)),igViews:angka(cell(r,30)),ttViews:angka(cell(r,31))};
+  caption:cell(r,11),jenisKonten:cell(r,28),fbViews:angka(cell(r,29)),igViews:angka(cell(r,30)),ttViews:angka(cell(r,31))};
  }).filter(r=>r.tanggal&&r.judul);
  const tahunTerbaru=Math.max(...semua.map(r=>Number(r.tanggal.slice(0,4))));
  return {tahun:tahunTerbaru,rows:semua.filter(r=>r.tanggal.startsWith(String(tahunTerbaru))).sort((a,b)=>b.tanggal.localeCompare(a.tanggal))};
@@ -377,7 +408,7 @@ function renderChips(){
 function filtered(){
  const q=document.getElementById('q').value.toLowerCase(),bl=document.getElementById('bulan').value;
  const cocokPF=r=>!PF||(PF==='lengkap'?lengkapOf(r):PF==='belum'?!lengkapOf(r):PF==='nofb'?!r.fb:PF==='noig'?!r.ig:PF==='nott'?!r.tt:!!r[PF]);
- let rows=ROWS.filter(r=>(!q||r.judul.toLowerCase().includes(q))&&(!bl||r.tanggal.slice(5,7)===bl)&&(!JN||r.jenisKonten===JN)&&cocokPF(r));
+ let rows=ROWS.filter(r=>(!q||(r.judul+' '+(r.caption||'')).toLowerCase().includes(q))&&(!bl||r.tanggal.slice(5,7)===bl)&&(!JN||r.jenisKonten===JN)&&cocokPF(r));
  const byTgl=(a,b)=>String(b.tanggal).localeCompare(String(a.tanggal));
  if(URUT==='interaksi')rows.sort((a,b)=>totInteraksi(b)-totInteraksi(a)||byTgl(a,b));
  else if(URUT==='like')rows.sort((a,b)=>totLike(b)-totLike(a)||byTgl(a,b));
@@ -442,6 +473,7 @@ function renderNav(){
  const h=NAV.map(x=>'<button class="navbtn'+(HALAMAN===x[0]?' active':'')+'" data-page="'+x[0]+'">'+NAVIKON[x[0]]+x[1]+'</button>').join('');
  document.getElementById('sideNav').innerHTML=h;
  document.getElementById('topNav').innerHTML=h;
+ const bn=document.getElementById('bottomNav');if(bn)bn.innerHTML=h;
  document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>tampilHalaman(b.dataset.page)));
 }
 function tampilHalaman(p){
