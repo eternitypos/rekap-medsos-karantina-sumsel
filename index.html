@@ -134,6 +134,17 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 .pagehead{margin:4px 0 14px}
 .pagehead h2{font-size:22px;margin:0 0 4px}
 .pagehead p{color:var(--muted);font-size:14px;margin:0;line-height:1.55}
+.lengkap-panel{margin:12px 0 4px}
+.lengkap-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.lengkap-big{font-size:30px;font-weight:800;line-height:1.1}
+.lengkap-big small{font-size:15px;color:var(--muted);font-weight:700}
+.lengkap-pct{font-size:22px;font-weight:800;color:var(--teal)}
+.lengkap-bar{height:12px;background:var(--soft);border-radius:999px;overflow:hidden;margin:10px 0}
+.lengkap-bar i{display:block;height:100%;background:var(--grad);border-radius:999px}
+.lengkap-chips{display:flex;gap:8px;flex-wrap:wrap}
+.miss{display:flex;gap:6px;flex-wrap:wrap}
+.miss span{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(220,38,38,.10);color:#dc2626}
+.miss span.ok{background:rgba(13,148,136,.12);color:#0d9488}
 </style></head><body>
 <div id="lock" class="lock">
 <div class="eyebrow">Karantina Sumatera Selatan</div>
@@ -164,11 +175,14 @@ footer{color:var(--muted);font-size:13px;padding:24px 0 8px;line-height:1.6}
 </div>
 <section id="page-rekap">
 <section class="stats" id="stats"></section>
+<div class="card lengkap-panel" id="panelLengkap"></div>
 <div class="controls">
 <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Cari judul konten..."></div>
 <select id="bulan"><option value="">Semua bulan</option></select>
-<button class="chipf" id="urut" style="min-height:48px">Terbaru dulu ↓</button>
+<select id="urut"><option value="baru">Terbaru dulu</option><option value="lama">Terlama dulu</option><option value="interaksi">Interaksi terbanyak</option><option value="like">Like terbanyak</option><option value="views">Views terbanyak</option></select>
+<button class="chipf" id="unduhCsv" style="min-height:48px">⬇ Unduh CSV hasil filter</button>
 </div>
+<div class="chips" id="chipLengkap"></div>
 <div class="chips" id="chipPlatform"></div>
 <div class="chips" id="chipJenis"></div>
 <div id="info" class="meta"></div>
@@ -196,7 +210,7 @@ const PW_HASH='177c9b4c5faeebabffc05349098985968519338e90e06a46341316f5926e5a26'
 const SHEET_ID='1NJP9UVI5ySVTL1pRMNhr9EJjyQ1MYnbTu19sWsTaM5U';
 const ANALISIS_GID='723245005';
 const LIST_GID='0';
-let ROWS=[],ANALISIS=null,PAGE=1,PF='',JN='',URUT='baru',HALAMAN='rekap';const PER=12;
+let ROWS=[],ANALISIS=null,TAMPIL=12,PF='',JN='',URUT='baru',HALAMAN='rekap';const PER=12;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={eye:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
 heart:'<svg width="15" height="15" viewBox="0 0 24 24" fill="#f43f5e"><path d="M12 21s-8-5.3-10.5-10C.2 7.6 2.2 4 5.7 4c2 0 3.4 1.1 4.3 2.4h4C15 5.1 16.4 4 18.4 4c3.5 0 5.5 3.6 4.1 7C20 15.7 12 21 12 21Z" transform="scale(.92) translate(1,0)"/></svg>',
@@ -333,49 +347,71 @@ function renderStats(){
  }
  document.getElementById('stats').innerHTML=h;
 }
+const lengkapOf=r=>!!(r.fb&&r.ig&&r.tt);
+const totLike=r=>(r.fbLike||0)+(r.igLike||0)+(r.ttLike||0)+(r.ytLike||0);
+const totViews=r=>(r.fbViews||0)+(r.igViews||0)+(r.ttViews||0)+(r.ytViews||0);
+const totInteraksi=r=>totLike(r)+(r.fbKomentar||0)+(r.igKomentar||0)+(r.ttKomentar||0)+(r.ytKomentar||0)+(r.fbShare||0)+(r.igShare||0)+(r.ttShare||0)+(r.ytShare||0);
+function hitungLengkap(){return{lengkap:ROWS.filter(lengkapOf).length,belum:ROWS.filter(r=>!lengkapOf(r)).length,nofb:ROWS.filter(r=>!r.fb).length,noig:ROWS.filter(r=>!r.ig).length,nott:ROWS.filter(r=>!r.tt).length}}
+function renderPanel(){
+ const c=hitungLengkap(),total=ROWS.length,pct=total?Math.round(c.lengkap/total*1000)/10:0;
+ document.getElementById('panelLengkap').innerHTML='<div class="lengkap-top"><div><div class="eyebrow">Kelengkapan FB + IG + TikTok</div><div class="lengkap-big">'+c.lengkap+' <small>dari '+total+' konten lengkap</small></div></div><div class="lengkap-pct">'+String(pct).replace('.',',')+'%</div></div><div class="lengkap-bar"><i style="width:'+pct+'%"></i></div><div class="lengkap-chips">'
+ +[['lengkap','Lengkap ('+c.lengkap+')'],['belum','Belum lengkap ('+c.belum+')'],['nofb','Belum ada Facebook ('+c.nofb+')'],['noig','Belum ada Instagram ('+c.noig+')'],['nott','Belum ada TikTok ('+c.nott+')']].map(x=>'<button class="chipf'+(PF===x[0]?' active':'')+'" data-pf="'+x[0]+'">'+x[1]+'</button>').join('')
+ +'</div>';
+ ikatChip();
+}
+function ikatChip(){
+ document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PF=b.dataset.pf;TAMPIL=PER;renderPanel();renderChips();render()});
+ document.querySelectorAll('[data-jn]').forEach(b=>b.onclick=()=>{JN=b.dataset.jn;TAMPIL=PER;renderChips();render()});
+}
 function renderChips(){
  const count=p=>ROWS.filter(r=>r[p]).length;
  const jenis=j=>ROWS.filter(r=>r.jenisKonten===j).length;
- const pf=[['','Semua'],['fb','Facebook'],['ig','Instagram'],['tt','TikTok'],['yt','YouTube'],['web','Website Berita'],['info','Infografis'],['lengkap','Lengkap FB+IG+TikTok']];
+ const pf=[['','Semua'],['fb','Facebook ('+count('fb')+')'],['ig','Instagram ('+count('ig')+')'],['tt','TikTok ('+count('tt')+')'],['yt','YouTube ('+count('yt')+')'],['web','Website Berita ('+count('web')+')'],['info','Infografis ('+count('info')+')']];
+ const cl=hitungLengkap();
+ document.getElementById('chipLengkap').innerHTML='<span class="lbl">Kelengkapan:</span>'+[['lengkap','Lengkap ('+cl.lengkap+')'],['belum','Belum lengkap ('+cl.belum+')'],['nofb','Belum FB ('+cl.nofb+')'],['noig','Belum IG ('+cl.noig+')'],['nott','Belum TikTok ('+cl.nott+')']].map(x=>'<button class="chipf'+(PF===x[0]?' active':'')+'" data-pf="'+x[0]+'">'+x[1]+'</button>').join('');
  document.getElementById('chipPlatform').innerHTML=pf.map(x=>'<button class="chipf'+(PF===x[0]?' active':'')+'" data-pf="'+x[0]+'">'+x[1]+'</button>').join('');
  const jn=[['','Semua jenis'],['Carousel','▦ Carousel ('+jenis('Carousel')+')'],['Video','▶ Video ('+jenis('Video')+')'],['Poster','▣ Poster ('+jenis('Poster')+')']];
  document.getElementById('chipJenis').innerHTML='<span class="lbl">Jenis konten:</span>'+jn.map(x=>'<button class="chipf'+(JN===x[0]?' active':'')+'" data-jn="'+x[0]+'">'+x[1]+'</button>').join('');
- document.querySelectorAll('[data-pf]').forEach(b=>b.addEventListener('click',()=>{PF=b.dataset.pf;PAGE=1;renderChips();render()}));
- document.querySelectorAll('[data-jn]').forEach(b=>b.addEventListener('click',()=>{JN=b.dataset.jn;PAGE=1;renderChips();render()}));
+ ikatChip();
 }
 function filtered(){
  const q=document.getElementById('q').value.toLowerCase(),bl=document.getElementById('bulan').value;
- let rows=ROWS.filter(r=>(!q||r.judul.toLowerCase().includes(q))&&(!bl||r.tanggal.slice(5,7)===bl)&&(!JN||r.jenisKonten===JN)&&(!PF||(PF==='lengkap'?(r.fb&&r.ig&&r.tt):r[PF])));
- rows.sort((a,b)=>URUT==='baru'?String(b.tanggal).localeCompare(String(a.tanggal)):String(a.tanggal).localeCompare(String(b.tanggal)));
+ const cocokPF=r=>!PF||(PF==='lengkap'?lengkapOf(r):PF==='belum'?!lengkapOf(r):PF==='nofb'?!r.fb:PF==='noig'?!r.ig:PF==='nott'?!r.tt:!!r[PF]);
+ let rows=ROWS.filter(r=>(!q||r.judul.toLowerCase().includes(q))&&(!bl||r.tanggal.slice(5,7)===bl)&&(!JN||r.jenisKonten===JN)&&cocokPF(r));
+ const byTgl=(a,b)=>String(b.tanggal).localeCompare(String(a.tanggal));
+ if(URUT==='interaksi')rows.sort((a,b)=>totInteraksi(b)-totInteraksi(a)||byTgl(a,b));
+ else if(URUT==='like')rows.sort((a,b)=>totLike(b)-totLike(a)||byTgl(a,b));
+ else if(URUT==='views')rows.sort((a,b)=>totViews(b)-totViews(a)||byTgl(a,b));
+ else if(URUT==='lama')rows.sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
+ else rows.sort(byTgl);
  return rows;
 }
 const BADGEIKON={Carousel:'▦',Video:'▶',Poster:'▣'};
 function render(){
  const rows=filtered();
- const totalHal=Math.max(1,Math.ceil(rows.length/PER));
- if(PAGE>totalHal)PAGE=totalHal;
- const awal=(PAGE-1)*PER,akhir=Math.min(awal+PER,rows.length);
- document.getElementById('info').textContent=rows.length?('Menampilkan '+(awal+1)+'–'+akhir+' dari '+rows.length+' konten · Halaman '+PAGE+' dari '+totalHal):'Tidak ada konten yang cocok.';
- document.getElementById('grid').innerHTML=rows.slice(awal,akhir).map(r=>{
+ const akhir=Math.min(TAMPIL,rows.length);
+ document.getElementById('info').textContent=rows.length?('Menampilkan '+akhir+' dari '+rows.length+' konten hasil filter'):'Tidak ada konten yang cocok.';
+ document.getElementById('grid').innerHTML=rows.slice(0,akhir).map(r=>{
   const badge=r.jenisKonten?'<span class="badge '+esc(r.jenisKonten)+'">'+(BADGEIKON[r.jenisKonten]||'')+' '+esc(r.jenisKonten)+'</span>':'<span class="badge ragu">Format belum dipastikan</span>';
   const prows=Object.keys(PLAT).filter(p=>r[p]).map(p=>{
    const P=PLAT[p];
    return '<div class="prow" style="background:'+P.warna+'14"><a class="plink" style="color:'+P.warna+'" target="_blank" rel="noopener" href="'+esc(r[p])+'"><span>'+P.ikon+'</span>'+P.nama+'<span style="font-size:11px">↗</span></a><div class="pmet">'+metrikHTML(r,p)+'</div></div>';
   }).join('');
-  return '<article class="card konten"><div class="krow"><span class="tanggal">'+tglKapital(r.tanggal)+'</span>'+badge+'</div><div class="judul">'+esc(r.judul)+'</div>'+prows+'</article>';
+  const hilang=[['fb','Facebook'],['ig','Instagram'],['tt','TikTok']].filter(x=>!r[x[0]]);
+  const miss=hilang.length?'<div class="miss">'+hilang.map(x=>'<span>Belum ada '+x[1]+'</span>').join('')+'</div>':'<div class="miss"><span class="ok">✓ Lengkap FB+IG+TikTok</span></div>';
+  return '<article class="card konten"><div class="krow"><span class="tanggal">'+tglKapital(r.tanggal)+'</span>'+badge+'</div><div class="judul">'+esc(r.judul)+'</div>'+miss+prows+'</article>';
  }).join('')||'<div class="card">Tidak ada konten yang cocok dengan filter.</div>';
- let pg='<button class="pgbtn" data-pg="prev"'+(PAGE<=1?' disabled':'')+'>← Sebelumnya</button>';
- const dari=Math.max(1,Math.min(PAGE-2,totalHal-4)),sampai=Math.min(totalHal,dari+4);
- if(dari>1)pg+='<button class="pgbtn" data-pg="1">1</button><span class="meta">…</span>';
- for(let i=dari;i<=sampai;i++)pg+='<button class="pgbtn'+(i===PAGE?' active':'')+'" data-pg="'+i+'">'+i+'</button>';
- if(sampai<totalHal)pg+='<span class="meta">…</span><button class="pgbtn" data-pg="'+totalHal+'">'+totalHal+'</button>';
- pg+='<button class="pgbtn" data-pg="next"'+(PAGE>=totalHal?' disabled':'')+'>Berikutnya →</button>';
- document.getElementById('pager').innerHTML=totalHal>1?pg:'';
- document.querySelectorAll('[data-pg]').forEach(b=>b.addEventListener('click',()=>{
-  const v=b.dataset.pg;
-  PAGE=v==='prev'?PAGE-1:v==='next'?PAGE+1:Number(v);
-  render();window.scrollTo({top:0,behavior:'smooth'});
- }));
+ document.getElementById('pager').innerHTML=akhir<rows.length?'<button class="more" id="muatLagi">Muat lagi ('+(rows.length-akhir)+' konten tersisa)</button>':'';
+ const ml=document.getElementById('muatLagi');
+ if(ml)ml.addEventListener('click',()=>{TAMPIL+=PER;render()});
+}
+function unduhCSV(){
+ const rows=filtered();
+ const kepala=['Tanggal','Judul','Jenis Konten','Facebook','Instagram','TikTok','YouTube','Website','Infografis','Lengkap FB+IG+TikTok','Belum Ada','Total Like','Total Komentar','Total Share','Total Views','Total Interaksi'];
+ const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const baris=rows.map(r=>[r.tanggal,r.judul,r.jenisKonten||'',r.fb||'',r.ig||'',r.tt||'',r.yt||'',r.web||'',r.info||'',lengkapOf(r)?'Ya':'Tidak',[['fb','Facebook'],['ig','Instagram'],['tt','TikTok']].filter(x=>!r[x[0]]).map(x=>x[1]).join('; '),totLike(r),(r.fbKomentar||0)+(r.igKomentar||0)+(r.ttKomentar||0)+(r.ytKomentar||0),(r.fbShare||0)+(r.igShare||0)+(r.ttShare||0)+(r.ytShare||0),totViews(r),totInteraksi(r)].map(q).join(','));
+ const blob=new Blob(['\ufeff'+[kepala.map(q).join(',')].concat(baris).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rekap-medsos-karantina-sumsel-filter.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function daftar(items){return '<ul class="tight">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
 function renderAnalisis(){
@@ -433,7 +469,7 @@ async function unlock(){
   for(let i=0;i<12;i++){const mm=String(i+1).padStart(2,'0'),n=ROWS.filter(r=>r.tanggal.slice(5,7)===mm).length;if(n)bulanSel.innerHTML+='<option value="'+mm+'">'+BULANNAMA[i]+' ('+n+')</option>'}
   document.getElementById('note').textContent='Judul/konten yang sama digabung satu baris, infografis masuk Link Website. Strip (–) berarti angka tidak tampil di halaman publik platform tersebut. Data halaman ini mengikuti isi spreadsheet rekap terakhir.';
   document.getElementById('foot').textContent='Versi baca-saja untuk dibagikan. Data diambil langsung dari spreadsheet saat halaman dibuka.';
-  renderStats();renderChips();render();renderAnalisis();renderNav();
+  renderStats();renderPanel();renderChips();render();renderAnalisis();renderNav();
   document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;
  }catch(e){
   err.textContent='Gagal membaca spreadsheet. Coba muat ulang halaman.';
@@ -442,7 +478,8 @@ async function unlock(){
 }
 document.getElementById('open').addEventListener('click',unlock);
 document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
-document.getElementById('q').addEventListener('input',()=>{PAGE=1;render()});
-document.getElementById('bulan').addEventListener('change',()=>{PAGE=1;render()});
-document.getElementById('urut').addEventListener('click',e=>{URUT=URUT==='baru'?'lama':'baru';e.target.textContent=URUT==='baru'?'Terbaru dulu ↓':'Terlama dulu ↑';render()});
+document.getElementById('q').addEventListener('input',()=>{TAMPIL=PER;render()});
+document.getElementById('bulan').addEventListener('change',()=>{TAMPIL=PER;render()});
+document.getElementById('urut').addEventListener('change',e=>{URUT=e.target.value;TAMPIL=PER;render()});
+document.getElementById('unduhCsv').addEventListener('click',unduhCSV);
 </script></body></html>
